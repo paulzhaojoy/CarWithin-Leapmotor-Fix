@@ -1,9 +1,10 @@
 # Codemagic 未签名 IPA 构建（macOS Apple Silicon）。
 # 在 Codemagic 中连接 paulzhaojoy/CarWithin-Leapmotor-Fix，选择 ios-unsigned-ipa 工作流后手动开始构建即可。
-# 产物：dist/CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa（未签名，需自行用 Sideloadly / 爱思助手等重签）。
+# 构建时由 Tools/stage_mfi_identity.sh 从上游 v0.0.2 发行 IPA 取回 MFi 身份（校验 SHA-256）并打入 app 根目录，产物内置 MFi 身份。
+# 产物：dist/CarWithin-Leapmotor-Edition-v0.0.4-unsigned.ipa（未签名，需自行用 Sideloadly / 爱思助手等重签）。
 workflows:
   ios-unsigned-ipa:
-    name: CarWithin 零跑专属 v0.0.3 未签名 IPA
+    name: CarWithin 零跑专属 v0.0.4 未签名 IPA（内置 MFi 身份）
     instance_type: mac_mini_m2
     max_build_duration: 120
     environment:
@@ -50,6 +51,14 @@ workflows:
           export RUSTUP_TOOLCHAIN=stable
           swift test --filter CarLink
           cargo test --locked --manifest-path Native/CarLinkVehicle/Cargo.toml --lib -- a10_ a07_ response_observation
+      - name: Stage MFi identity
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          bash Tools/stage_mfi_identity.sh
+          for f in certificate.p7b leaf.cer private.x963; do
+            test -s "App/BundledIdentity/$f"
+          done
       - name: Build unsigned app
         script: |
           set -euxo pipefail
@@ -67,15 +76,19 @@ workflows:
           app=build/source/Build/Products/Release-iphoneos/TDSCarKit.app
           test -x "$app/TDSCarKit"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "$TDS_BUNDLE_IDENTIFIER"
-          if find "$app" -type f \( -iname '*.x963' -o -iname '*.p7b' -o -iname 'leaf.cer' -o -iname '*.p12' -o -iname '*.mobileprovision' \) | grep -q .; then
-            echo "Unexpected identity or provisioning material in app"
+          for f in certificate.p7b leaf.cer private.x963; do
+            test -s "$app/$f"
+          done
+          shasum -a 256 "$app/certificate.p7b" "$app/leaf.cer" "$app/private.x963"
+          if find "$app" -type f \( -iname '*.p12' -o -iname '*.pfx' -o -iname '*.mobileprovision' -o -iname '*.provisionprofile' \) | grep -q .; then
+            echo "Unexpected signing material in app"
             exit 1
           fi
-          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.3"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.4"
           rm -rf Payload dist
           mkdir -p Payload dist
           ditto "$app" Payload/CarWithin.app
-          ipa="dist/CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa"
+          ipa="dist/CarWithin-Leapmotor-Edition-v0.0.4-unsigned.ipa"
           /usr/bin/zip -qry "$ipa" Payload
           unzip -tq "$ipa"
           shasum -a 256 "$ipa"

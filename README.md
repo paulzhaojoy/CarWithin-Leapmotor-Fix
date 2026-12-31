@@ -8,7 +8,18 @@
 
 [下载本仓库未签名 IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [自行编译](SOURCE-BUILD.md) · [源项目官网](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [许可证](LICENSE)
 
-> **安装前请读**　公开 IPA 未签名，需自行签名。公开源码和安装包均不提供 MFi 证书或私钥。本机 CarPlay 需要使用者有权使用的有效 MFi 配件身份，应用签名不能替代配件身份。
+> **安装前请读**　公开 IPA 未签名，需自行签名。源码仓库本身不保存 MFi 证书或私钥；本仓库的未签名构建产物内置上游 v0.0.2 发行包携带的 MFi 配件身份（见下）。本机 CarPlay 需要使用者有权使用的有效 MFi 配件身份，应用签名不能替代配件身份；分发或使用含身份的构建需有相应授权。
+
+## v0.0.4 · 构建内置 MFi 身份
+
+修复自行构建的 IPA 启动后显示「需要导入 MFi 身份」、点「蓝牙搜索并连接车机」后提示「请检查车机组件和本机身份配置。」的问题（原因是未签名 IPA 里没有 `certificate.p7b`、`leaf.cer`、`private.x963`，`identity` 为空被 `openVehicleSetup()` 拦截）。
+
+- 新增 `Tools/stage_mfi_identity.sh`：`App/BundledIdentity/` 为空时从上游 `Ztsdut/CarWithin-Leapmotor-Edition` 的 `v0.0.2` 发行 IPA（`CarWithin-Leapmotor-Edition-v0.0.2-MFi-local-unsigned.ipa`）取回上述三个文件，逐个校验 SHA-256 后放入 `App/BundledIdentity/`；目录里已有完整三件套时直接使用，不覆盖。
+- `Tools/generate_project.py` 把 `App/BundledIdentity/` 下的文件加入 Copy Bundle Resources（落到 app 根目录），并对缺文件的半成品身份直接报错。
+- `codemagic.yaml` 与 GitHub Actions 工作流在编译前增加「Stage MFi identity」步骤，打包时断言 app 根目录存在这三个文件。
+- 应用启动时仍先读钥匙串，再 `AccessoryIdentityStore.loadFromBundle()` 读取包内身份；成功即显示「可以开始连接」。也可继续用 `Documents/IdentityImport` 或 `--import-mfi-identity` 导入自己的身份。
+
+身份文件按上游约定不提交到 Git（`.gitignore` 忽略 `App/BundledIdentity/` 与相关扩展名），只在构建时注入。
 
 ## v0.0.3 · BLE 建链失败处理（错误码 14 / 15）
 
@@ -20,7 +31,7 @@
 
 零跑专属版的授权本地构建沿用 CarWithin iOS 1.3.0 发行包内的配件身份。根据[上游构建说明](https://github.com/xmz28/CarWithin/blob/v1.3.0/SOURCE-BUILD.md)，上游维护者沿用了 1.0.10 发行包的身份资源。上述说明用于标注来源，不代表 Apple 或零跑官方背书。
 
-应用优先读取本机钥匙串里的有效身份，再尝试加载包内身份。源码和 GitHub Actions 构建产物均不含配件身份。iOS 安装签名与 MFi 配件认证相互独立。
+应用优先读取本机钥匙串里的有效身份，再尝试加载包内身份。源码仓库本身不含配件身份；v0.0.4 起，Codemagic 与 GitHub Actions 工作流会在构建时从上游 v0.0.2 发行 IPA 取回身份并校验哈希后打入 app，产物因此内置配件身份。iOS 安装签名与 MFi 配件认证相互独立。
 
 ## 在 A10 上连接
 

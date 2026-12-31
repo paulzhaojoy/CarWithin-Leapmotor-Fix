@@ -8,7 +8,18 @@ This repository continues [Ztsdut/CarWithin-Leapmotor-Edition](https://github.co
 
 [Download unsigned IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [Build instructions](SOURCE-BUILD.md) · [Upstream website](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [License](LICENSE)
 
-> **Before installing**　Sign the public IPA yourself. Local CarPlay also requires a valid MFi accessory identity that you are authorized to use. Neither the source nor the IPA includes MFi certificates or private keys. App signing and accessory authentication are separate steps.
+> **Before installing**　Sign the public IPA yourself. The source repository stores no MFi certificates or private keys; the unsigned builds from this repository bundle the MFi accessory identity carried by the upstream v0.0.2 release (see below). Local CarPlay also requires a valid MFi accessory identity that you are authorized to use. App signing and accessory authentication are separate steps, and distributing or using a build that contains an identity requires the corresponding authorization.
+
+## v0.0.4 · Bundled MFi identity in builds
+
+Fixes a self-built IPA that shows "需要导入 MFi 身份" after launch and "请检查车机组件和本机身份配置。" when tapping "蓝牙搜索并连接车机". The unsigned IPA contained no `certificate.p7b`, `leaf.cer` or `private.x963`, so `identity` stayed `nil` and `openVehicleSetup()` refused to continue.
+
+- New `Tools/stage_mfi_identity.sh`: when `App/BundledIdentity/` is empty, it fetches those three files from the upstream `Ztsdut/CarWithin-Leapmotor-Edition` `v0.0.2` release IPA (`CarWithin-Leapmotor-Edition-v0.0.2-MFi-local-unsigned.ipa`), verifies each SHA-256 and copies them into `App/BundledIdentity/`. Existing complete files are used as-is and never overwritten.
+- `Tools/generate_project.py` adds `App/BundledIdentity/*` to Copy Bundle Resources (copied to the app root) and fails on an incomplete identity set.
+- Both `codemagic.yaml` and the GitHub Actions workflow run a "Stage MFi identity" step before compiling and assert the three files exist in the built app.
+- At launch the app still checks the Keychain first and then `AccessoryIdentityStore.loadFromBundle()`, showing "可以开始连接" once an identity loads. Importing your own identity via `Documents/IdentityImport` or `--import-mfi-identity` still works.
+
+Following the upstream convention, identity files are not committed to Git (`.gitignore` ignores `App/BundledIdentity/` and the related extensions); they are injected only during the build.
 
 ## v0.0.3 · Handling BLE link failures (CBError 14 / 15)
 
@@ -20,7 +31,7 @@ If it still fails, open iPhone **Settings → Bluetooth**, tap ⓘ next to the h
 
 The authorized local build uses the accessory identity bundled with the CarWithin iOS 1.3.0 release. The [upstream build notes](https://github.com/xmz28/CarWithin/blob/v1.3.0/SOURCE-BUILD.md) trace those resources to the 1.0.10 release. This attribution does not imply endorsement by Apple or Leapmotor.
 
-The app checks the device Keychain for a valid identity before loading the bundled identity. Source code and GitHub Actions artifacts contain no accessory identity. iOS app signing and MFi authentication are separate.
+The app checks the device Keychain for a valid identity before loading the bundled identity. The source repository contains no accessory identity; since v0.0.4 the Codemagic and GitHub Actions workflows fetch it from the upstream v0.0.2 release IPA, verify its hashes and embed it in the app, so their artifacts do bundle it. iOS app signing and MFi authentication are separate.
 
 ## Connect an A10
 

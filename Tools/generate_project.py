@@ -62,11 +62,20 @@ for path in sorted(root.glob('App/Support/*')):
     refs.append(ref)
     resource_builds.append(add('build:'+relative, f'isa = PBXBuildFile; fileRef = {ref};'))
 # Bundle any staged MFi identity files at the app bundle root so the app can load them directly.
-for path in sorted(root.glob('App/BundledIdentity/*')):
+# Tools/stage_mfi_identity.sh stages certificate.p7b, leaf.cer and private.x963 into this folder.
+bundled_identity = sorted(path for path in (root / 'App/BundledIdentity').glob('*') if path.is_file() and path.stat().st_size > 0)
+identity_names = {path.name for path in bundled_identity}
+required_identity = {'certificate.p7b', 'leaf.cer', 'private.x963'}
+if identity_names and not required_identity.issubset(identity_names):
+    missing = ', '.join(sorted(required_identity - identity_names))
+    raise SystemExit(f'App/BundledIdentity is incomplete (missing {missing}); run Tools/stage_mfi_identity.sh first.')
+for path in bundled_identity:
     relative = str(path.relative_to(root))
     ref = add('ref:'+relative, f'isa = PBXFileReference; lastKnownFileType = file; path = {q(relative)}; sourceTree = "<group>";')
     refs.append(ref)
     resource_builds.append(add('build:'+relative, f'isa = PBXBuildFile; fileRef = {ref};'))
+if bundled_identity:
+    print('Bundling MFi identity resources: ' + ', '.join(path.name for path in bundled_identity))
 product = add('product', 'isa = PBXFileReference; explicitFileType = wrapper.application; path = TDSCarKit.app; sourceTree = BUILT_PRODUCTS_DIR;')
 widget_product = add('widget-product', 'isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = ProjectionWidget.appex; sourceTree = BUILT_PRODUCTS_DIR;')
 widget_path = 'ProjectionWidget/ProjectionWidget.swift'

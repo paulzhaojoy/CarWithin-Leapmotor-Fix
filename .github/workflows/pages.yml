@@ -28,7 +28,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases/latest"             --jq '{tag_name, assets: [.assets[] | {name, state, digest}]}' > site/latest.json
+          set -euo pipefail
+          # A repository without a published release answers 404 here; the site
+          # falls back to its static links, so this must not fail the deployment.
+          if gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+               --jq '{tag_name, assets: [.assets[] | {name, state, digest}]}' > site/latest.json; then
+            test -s site/latest.json
+          else
+            rm -f site/latest.json
+            echo "No published release yet; deploying without site/latest.json."
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

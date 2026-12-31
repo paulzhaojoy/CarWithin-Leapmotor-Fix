@@ -10,7 +10,11 @@
 
 ## GitHub Actions
 
-Fork 后启用 Actions，打开 **CarWithin 零跑专属 v0.0.4 · Unsigned IPA**，选择 **Run workflow → main**。仅向 `main` 分支推送会自动构建，发布标签不会重复触发。成功后下载 Artifacts 中的 `CarWithin-Leapmotor-Edition-v0.0.4-unsigned`，解压外层 ZIP，得到内置 MFi 身份的未签名 IPA。
+Actions 工作流仅支持手动触发（`workflow_dispatch`），向 `main` 推送不再自动排队。打开 **CarWithin 零跑专属 v0.0.4 · Unsigned IPA**，选择 **Run workflow → main**。成功后下载 Artifacts 中的 `CarWithin-Leapmotor-Edition-v0.0.4-unsigned`，解压外层 ZIP，得到内置 MFi 身份的未签名 IPA。日常构建请优先用 Codemagic。
+
+## 网站（GitHub Pages）
+
+`site/` 目录由 `.github/workflows/pages.yml` 部署到 <https://paulzhaojoy.github.io/CarWithin-Leapmotor-Fix/>，推送到 `main` 且改动涉及 `site/**` 或 `pages.yml` 时自动触发。仓库需在 Settings → Pages 中把 Source 设为 **GitHub Actions**（已通过 API 启用，`build_type: workflow`）。发布过 Release 后工作流会把最新标签写入 `site/latest.json`；尚未发布 Release 时该文件会被省略，站点沿用静态下载链接，不再因此报错。
 
 ## Codemagic
 

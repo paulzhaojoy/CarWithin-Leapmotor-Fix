@@ -6,7 +6,7 @@
 
 基于 [Ztsdut/CarWithin-Leapmotor-Edition](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition)（[官网与使用说明](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/)），后者基于 [CarWithin iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0) 的独立开源分支。本仓库由 paulzhaojoy 在源项目基础上继续改造。通过原厂 CarLink 显示 iPhone 本机 CarPlay 主屏，声音走车载蓝牙。目前仅零跑 A10 有实车反馈，其他零跑车型尚未验证，与零跑、Apple、小米均无官方关联。
 
-[下载本仓库未签名 IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [自行编译](SOURCE-BUILD.md) · [源项目官网](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [许可证](LICENSE)
+[下载本仓库未签名 IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [本仓库网站](https://paulzhaojoy.github.io/CarWithin-Leapmotor-Fix/) · [自行编译](SOURCE-BUILD.md) · [源项目官网](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [许可证](LICENSE)
 
 > **安装前请读**　公开 IPA 未签名，需自行签名。源码仓库本身不保存 MFi 证书或私钥；本仓库的未签名构建产物内置上游 v0.0.2 发行包携带的 MFi 配件身份（见下）。本机 CarPlay 需要使用者有权使用的有效 MFi 配件身份，应用签名不能替代配件身份；分发或使用含身份的构建需有相应授权。
 

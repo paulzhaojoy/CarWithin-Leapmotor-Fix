@@ -6,6 +6,10 @@
 
 Fork 后启用 Actions，打开 **CarWithin 零跑专属 v0.0.3 · Unsigned IPA**，选择 **Run workflow → main**。仅向 `main` 分支推送会自动构建，发布标签不会重复触发。成功后下载 Artifacts 中的 `CarWithin-Leapmotor-Edition-v0.0.3-unsigned`，解压外层 ZIP，得到未签名 IPA。
 
+## Codemagic
+
+仓库根目录的 `codemagic.yaml` 提供 `ios-unsigned-ipa` 工作流（`mac_mini_m2`、Xcode latest）：自动安装 Rust iOS 目标与 FFmpeg，构建两条 CarLink 原生库，运行 `swift test --filter CarLink` 与 cargo 测试，生成 Xcode 工程并编译未签名 Release，产物为 `dist/CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa`。在 Codemagic 中用 GitHub 账号连接 `paulzhaojoy/CarWithin-Leapmotor-Fix` 后即可手动开始构建，无需在仓库内保存任何签名证书或密钥。GitHub Actions 队列拥堵时可作为备选通道。
+
 ## 本地构建
 
 使用安装了 Xcode、Python 3、Rustup 和带 libx264 的 FFmpeg 的 macOS。脚本会下载固定版本的 OpenXPlay-Stream 和 Cargo 依赖。完整测试、打包和校验步骤以[构建工作流](.github/workflows/build-unsigned-ipa.yml)为准。

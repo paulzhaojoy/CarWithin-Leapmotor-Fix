@@ -1,0 +1,83 @@
+# Codemagic 未签名 IPA 构建（macOS Apple Silicon）。
+# 在 Codemagic 中连接 paulzhaojoy/CarWithin-Leapmotor-Fix，选择 ios-unsigned-ipa 工作流后手动开始构建即可。
+# 产物：dist/CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa（未签名，需自行用 Sideloadly / 爱思助手等重签）。
+workflows:
+  ios-unsigned-ipa:
+    name: CarWithin 零跑专属 v0.0.3 未签名 IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        TDS_BUNDLE_IDENTIFIER: com.hanlinzhou.SameDeviceCarPlayPoC
+        TDS_WIFI_NAME_DETECTION: 'NO'
+    scripts:
+      - name: Prepare Rust and FFmpeg
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$PATH"
+          xcodebuild -version
+          python3 --version
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios
+          rustup default stable
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            brew install ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: Build CarLink native libraries
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$PATH"
+          export RUSTUP_TOOLCHAIN=stable
+          bash Tools/build_carlink_direct.sh
+          FFMPEG="$(command -v ffmpeg)" bash Tools/build_carlink_vehicle.sh
+          for mode in direct vehicle; do
+            test -s ".local/carlink-$mode/output.xcconfig"
+          done
+          xcrun lipo .local/carlink-direct/target/aarch64-apple-ios/release/libcarwithin_carlink.a -verify_arch arm64
+          xcrun lipo .local/carlink-vehicle/target/aarch64-apple-ios/release/libcarwithin_carlink_vehicle.a -verify_arch arm64
+      - name: Run CarLink tests
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin:$PATH"
+          export RUSTUP_TOOLCHAIN=stable
+          swift test --filter CarLink
+          cargo test --locked --manifest-path Native/CarLinkVehicle/Cargo.toml --lib -- a10_ a07_ response_observation
+      - name: Build unsigned app
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          python3 Tools/generate_project.py
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/source ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" TDS_WIFI_NAME_DETECTION=NO build
+      - name: Package unsigned IPA
+        script: |
+          set -euxo pipefail
+          cd "${CM_BUILD_DIR:-$PWD}"
+          app=build/source/Build/Products/Release-iphoneos/TDSCarKit.app
+          test -x "$app/TDSCarKit"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "$TDS_BUNDLE_IDENTIFIER"
+          if find "$app" -type f \( -iname '*.x963' -o -iname '*.p7b' -o -iname 'leaf.cer' -o -iname '*.p12' -o -iname '*.mobileprovision' \) | grep -q .; then
+            echo "Unexpected identity or provisioning material in app"
+            exit 1
+          fi
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.3"
+          rm -rf Payload dist
+          mkdir -p Payload dist
+          ditto "$app" Payload/CarWithin.app
+          ipa="dist/CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa"
+          /usr/bin/zip -qry "$ipa" Payload
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa"
+    artifacts:
+      - dist/*.ipa

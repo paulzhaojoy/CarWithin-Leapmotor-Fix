@@ -1,4 +1,4 @@
-name: CarWithin 零跑专属 v0.0.4 · Unsigned IPA
+name: CarWithin 零跑专属 v0.0.5 · Unsigned IPA
 
 on:
   # 手动触发即可：日常 IPA 由 Codemagic（codemagic.yaml）构建，推送不再在 Actions 排队。
@@ -69,17 +69,17 @@ jobs:
             echo "Unexpected signing material in app"
             exit 1
           fi
-          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.4"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.5"
           mkdir Payload
           ditto "$app" Payload/CarWithin.app
-          ipa=CarWithin-Leapmotor-Edition-v0.0.4-unsigned.ipa
+          ipa=CarWithin-Leapmotor-Edition-v0.0.5-unsigned.ipa
           /usr/bin/zip -qry "$ipa" Payload
           unzip -tq "$ipa"
           shasum -a 256 "$ipa"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CarWithin-Leapmotor-Edition-v0.0.4-unsigned
-          path: CarWithin-Leapmotor-Edition-v0.0.4-unsigned.ipa
+          name: CarWithin-Leapmotor-Edition-v0.0.5-unsigned
+          path: CarWithin-Leapmotor-Edition-v0.0.5-unsigned.ipa
           if-no-files-found: error
           compression-level: 0

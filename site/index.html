@@ -25,12 +25,13 @@
 <section id="connect" class="shade"><div class="wrap block"><div><small>02　/　CONNECT</small><h2>连接零跑车机</h2><p>零跑 A10 已实车测试，Lafa5 也有车主反馈可用。</p><p>以下步骤以 A10 为例，请停车后操作。Lafa5 的菜单和可用显示设置可能因车机版本而异。</p></div><div>
 <ol><li><h3>先试声音，再选主屏</h3>将 iPhone 与车机配对，用蓝牙音乐播放一首歌。打开 CarWithin，允许蓝牙和本地网络权限，选择「CarLink（实验）」，在 CarPlay 分组关闭「副屏纯地图」。</li>
 <li><h3>选择画面和帧率</h3>进入「设置 → 输出设置 → 原厂车机（实验）」。首次建议选 1280×600、30 FPS。停止投屏后可修改，重新连接生效。</li>
-<li><h3>连接车机热点</h3>点「蓝牙搜索并连接车机」，按提示请求热点、加入车机 Wi-Fi 并完成配对。保持手机解锁，应用在前台，确认 iOS 的 CarPlay 提示。连接成功后，在车机应用中心打开 CarWithin。</li></ol>
+<li><h3>连接车机热点</h3>点「蓝牙搜索并连接车机」，按提示请求热点、加入车机 Wi-Fi 并完成配对。保持手机解锁，应用在前台，确认 iOS 的 CarPlay 提示。车机给出热点参数后通常只保持约 20 秒蓝牙：先打开「设置 → Wi-Fi」留在后台，点应用里的「复制连接密码」，切到系统设置选中该热点粘贴密码加入，再切回应用会自动继续。连接成功后，在车机应用中心打开 CarWithin。</li></ol>
 <div class="spec"><b>分辨率怎么选？</b><dl><dt>1280 × 600</dt><dd>兼容 · 首次推荐</dd><dt>1920 × 900</dt><dd>高清 · 默认</dd><dt>2560 × 1200</dt><dd>原生 · 实验</dd><dt>1280 × 640</dt><dd>标准 2∶1</dd></dl><p class="note">高清、原生及 60 FPS 超出 A10 样车声明的解码规格。实际显示帧率取决于设备，未逐档完成实车验证。</p></div>
 </div></div></section>
 <section class="wrap block" id="faq"><div><small>03　/　FAQ</small><h2>常见问题</h2><a class="more" href="#feedback">发送反馈和图片 ↓</a><br><a class="more" href="https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/issues">查看反馈与问题 ↗</a></div>
 <div><details open><summary>一定要用 Sideloadly 安装吗？</summary><p>不一定。上面的教程以 <a href="https://sideloadly.io/">Sideloadly</a> 为例。你也可以用爱思助手，或在支持的设备上用巨魔（TrollStore）安装。请根据自己的 iOS 版本和设备情况，选择熟悉的方式。</p></details>
-<details><summary>安装后为什么提示需要导入 MFi 身份？</summary><p>这条提示说明 App 已能启动，但没有读到有效的配件身份。v0.0.4 起本仓库的未签名构建已内置 MFi 身份，正常安装后启动即显示「可以开始连接」；若仍提示，请确认装的是本仓库 v0.0.4 构建，且重签名没有改动包内文件。重新签名无法补上身份。切勿公开分享证书或密钥。</p></details>
+<details><summary>安装后为什么提示需要导入 MFi 身份？</summary><p>这条提示说明 App 已能启动，但没有读到有效的配件身份。v0.0.4 起本仓库的未签名构建已内置 MFi 身份，正常安装后启动即显示「可以开始连接」；若仍提示，请确认装的是本仓库 v0.0.4 或更新构建（最新为 v0.0.5），且重签名没有改动包内文件。重新签名无法补上身份。切勿公开分享证书或密钥。</p></details>
+<details><summary>提示「读取网络地址超时」，或手机没有自动连上车机热点怎么办？</summary><p>v0.0.5 起改为检测手机 Wi-Fi 的 IPv4 是否切换：收到热点参数时记下当前地址，切回应用后若地址变了就自动继续。车机给出热点参数后通常只保持约 20 秒蓝牙，所以请这样操作：先在后台打开「设置 → Wi-Fi」，回到应用点「复制连接密码」，立即切到「设置 → Wi-Fi」选中车机显示的热点并粘贴密码加入（系统询问是否加入未识别的网络时选允许），然后切回 CarWithin，会自动开始读取地址。若手机仍连在原 Wi-Fi 上，应用会弹「尚未检测到车机 Wi-Fi」，可点「去加入」或「仍然继续」；手机完全没有 Wi-Fi 时会直接提示，不再空等 15 秒。若随后提示蓝牙断开，按下方 BLE 失败的步骤忽略设备并重开车机 CarLink 页面后再试。</p></details>
 <details><summary>输入连接码后提示「BLE 连接失败」怎么办？</summary><p>v0.0.3 起会自动处理：错误码 15（蓝牙加密协商超时）会在同一次点击内重连同一车机，最多 2 次；错误码 14（车机已清除本机配对记录）或仍失败时会弹窗给出步骤。请按顺序操作：iPhone「设置 → 蓝牙」找到车机蓝牙（A10 通常为 Leapmotor_BT），点 ⓘ 选择「忽略此设备」；删除车机侧本机的蓝牙记录；重新配对音频蓝牙并退出重开 ICCOA CarLink 页面；回到应用重新扫描连接。仍无法找到该车机时，可尝试「设置 → 通用 → 传输或还原 iPhone → 还原 → 还原网络设置」（会清除已保存的 Wi-Fi 密码和蓝牙配对）。</p></details>
 <details><summary>明明是 iPhone，为什么显示 Xiaomi 14？</summary><p>这是本版在 CarLink 连接时发送的兼容设备名称。请核对自己正在配对的手机和车机。</p></details>
 <details><summary>只有地图、画面不全或黑屏怎么办？</summary><p>只有地图时先停止投屏，关闭「副屏纯地图」。画面不全或黑屏时，切换到 1280×600、30 FPS 后重新连接，保持 iPhone 解锁并检查授权提示。</p></details>

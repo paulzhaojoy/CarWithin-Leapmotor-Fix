@@ -1,4 +1,4 @@
-# 零跑专属 v0.0.4 · 源码构建
+# 零跑专属 v0.0.5 · 源码构建
 
 上游基线为 [CarWithin 1.3.0](https://github.com/xmz28/CarWithin/commit/5790f89c7afc321348d4b8f7f4501937c47c9b1f)。本仓库保留 iOS 工程及依赖，未包含 Android 工程。
 
@@ -10,7 +10,7 @@
 
 ## GitHub Actions
 
-Actions 工作流仅支持手动触发（`workflow_dispatch`），向 `main` 推送不再自动排队。打开 **CarWithin 零跑专属 v0.0.4 · Unsigned IPA**，选择 **Run workflow → main**。成功后下载 Artifacts 中的 `CarWithin-Leapmotor-Edition-v0.0.4-unsigned`，解压外层 ZIP，得到内置 MFi 身份的未签名 IPA。日常构建请优先用 Codemagic。
+Actions 工作流仅支持手动触发（`workflow_dispatch`），向 `main` 推送不再自动排队。打开 **CarWithin 零跑专属 v0.0.5 · Unsigned IPA**，选择 **Run workflow → main**。成功后下载 Artifacts 中的 `CarWithin-Leapmotor-Edition-v0.0.5-unsigned`，解压外层 ZIP，得到内置 MFi 身份的未签名 IPA。日常构建请优先用 Codemagic。
 
 ## 网站（GitHub Pages）
 
@@ -18,7 +18,7 @@ Actions 工作流仅支持手动触发（`workflow_dispatch`），向 `main` 推
 
 ## Codemagic
 
-仓库根目录的 `codemagic.yaml` 提供 `ios-unsigned-ipa` 工作流（`mac_mini_m2`、Xcode latest）：自动安装 Rust iOS 目标与 FFmpeg，构建两条 CarLink 原生库，运行 `swift test --filter CarLink` 与 cargo 测试，执行 `Tools/stage_mfi_identity.sh` 注入并校验 MFi 身份，生成 Xcode 工程并编译未签名 Release，产物为 `dist/CarWithin-Leapmotor-Edition-v0.0.4-unsigned.ipa`。在 Codemagic 中用 GitHub 账号连接 `paulzhaojoy/CarWithin-Leapmotor-Fix` 后即可手动开始构建，无需在仓库内保存任何签名证书或密钥。GitHub Actions 队列拥堵时可作为备选通道。
+仓库根目录的 `codemagic.yaml` 提供 `ios-unsigned-ipa` 工作流（`mac_mini_m2`、Xcode latest）：自动安装 Rust iOS 目标与 FFmpeg，构建两条 CarLink 原生库，运行 `swift test --filter CarLink` 与 cargo 测试，执行 `Tools/stage_mfi_identity.sh` 注入并校验 MFi 身份，生成 Xcode 工程并编译未签名 Release，产物为 `dist/CarWithin-Leapmotor-Edition-v0.0.5-unsigned.ipa`。在 Codemagic 中用 GitHub 账号连接 `paulzhaojoy/CarWithin-Leapmotor-Fix` 后即可手动开始构建，无需在仓库内保存任何签名证书或密钥。GitHub Actions 队列拥堵时可作为备选通道。
 
 ## 本地构建
 

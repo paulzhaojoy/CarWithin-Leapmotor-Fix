@@ -10,6 +10,17 @@ This repository continues [Ztsdut/CarWithin-Leapmotor-Edition](https://github.co
 
 > **Before installing**　Sign the public IPA yourself. The source repository stores no MFi certificates or private keys; the unsigned builds from this repository bundle the MFi accessory identity carried by the upstream v0.0.2 release (see below). Local CarPlay also requires a valid MFi accessory identity that you are authorized to use. App signing and accessory authentication are separate steps, and distributing or using a build that contains an identity requires the corresponding authorization.
 
+## v0.0.5 · Wi-Fi handoff: confirm the phone joined the vehicle hotspot
+
+Fixes the case seen in the field log where, after the hotspot parameters arrived, the phone never joined the vehicle hotspot, tapping confirm waited 15 seconds and timed out reading the address, and the head unit dropped Bluetooth right after. The old flow could not tell whether the phone had actually changed networks: tapping "确认已加入本页 Wi-Fi 并继续" while still on the previous Wi-Fi waited the full 15 seconds, and the head unit usually keeps Bluetooth only about 20 seconds after handing over the hotspot, so the link was gone by the time the phone came back.
+
+- New `CarLinkWiFiJoinPolicy`: records the phone's Wi-Fi IPv4 when the network parameters arrive; when the app returns to the foreground, a different IPv4 (or the first IPv4) means the phone joined the vehicle hotspot and the app reads the address and continues automatically without another tap. It only compares IPv4, without reading the SSID or needing Wi-Fi permission.
+- Tapping confirm now classifies first: already on a new network continues; no Wi-Fi at all shows a direct prompt to join the hotspot in Settings instead of waiting 15 seconds; still on the previous Wi-Fi shows a dialog to verify, with "仍然继续" (continue anyway) or "去加入" (go join).
+- The copy-password message, background/foreground transitions and step 2 footer now all describe the roughly 20-second window, opening Settings → Wi-Fi beforehand, and automatic continuation on return.
+- The system hotspot-join API is still not called automatically: unsigned or self-signed installs lack the entitlement and the call would not be reliable; joining the vehicle hotspot stays a manual step in Settings.
+
+How to do it: when the head unit's CarLink page shows the hotspot name and code, open "Settings → Wi-Fi" first and leave it in the background, tap "复制连接密码" in the app, select the hotspot in Settings, paste the password and join, then return to CarWithin and it continues automatically. If Bluetooth still drops, follow the v0.0.3 steps to ignore the device, reopen the head unit CarLink page and try again.
+
 ## v0.0.4 · Bundled MFi identity in builds
 
 Fixes a self-built IPA that shows "需要导入 MFi 身份" after launch and "请检查车机组件和本机身份配置。" when tapping "蓝牙搜索并连接车机". The unsigned IPA contained no `certificate.p7b`, `leaf.cer` or `private.x963`, so `identity` stayed `nil` and `openVehicleSetup()` refused to continue.
@@ -39,7 +50,7 @@ Park before setup. Pair the iPhone with the vehicle for Bluetooth media and chec
 
 1. Select **CarLink (experimental)** in CarWithin. Under CarPlay, turn off **Map only on secondary display** (副屏纯地图) to see the full CarPlay interface.
 2. Open **Settings → Output settings → Factory head unit (experimental)**. Choose the Leapmotor resolution and frame rate. For the first connection, try **1280×600 at 30 FPS**.
-3. Select **Scan and connect via Bluetooth**. Follow the prompts to request the hotspot, join the vehicle Wi-Fi and complete pairing. The head unit displays **Xiaomi 14**, the compatibility name sent by this build.
+3. Select **Scan and connect via Bluetooth**. Follow the prompts to request the hotspot, join the vehicle Wi-Fi and complete pairing. The head unit displays **Xiaomi 14**, the compatibility name sent by this build. The head unit usually keeps Bluetooth only about 20 seconds after handing over the hotspot: leave **Settings → Wi-Fi** open in the background first, tap **复制连接密码**, join the hotspot in Settings and return to the app, which continues automatically (see v0.0.5).
 4. Keep the iPhone unlocked and CarWithin in the foreground. Accept any CarPlay prompts. If the local control connection does not start, the app retries with the current hotspot parameters.
 5. Open CarWithin in the vehicle’s app center. For audio, select the car in iPhone Control Center and Bluetooth music on the head unit.
 

@@ -28,6 +28,9 @@ final class CarLinkSetupViewController: UITableViewController {
     /// 主队列合并刷新任务；触摸或滚动期间延后，关闭页面时取消，不用广播频率驱动整表重载。
     private var refreshTask: DispatchWorkItem?
     private var network: CarLinkNetworkBootstrap?     // 本轮 BLE 参数；取消／过期时清除。
+    /// 收到本轮网络参数时手机 Wi-Fi 的 IPv4 地址；nil 表示当时手机没有 Wi-Fi 地址。
+    /// 只用于识别用户是否真的切到了车机热点，不记录 SSID，也不作为认证依据。
+    private var baselineIPv4: String?
     private var credentialDeadline: TimeInterval = 0 // 单调时钟截止时刻，不代表车机承诺的口令有效期。
     private var message = "打开车机 ICCOA CarLink 配对页，再扫描并选择你的车机。"
     private var pathMonitor: NWPathMonitor?
@@ -90,9 +93,10 @@ final class CarLinkSetupViewController: UITableViewController {
                 return
             }
             self.network = parameters
+            self.baselineIPv4 = ReceiverConfiguration.wifiIPv4Address()
             self.onNetworkReceived?(parameters)
             self.credentialDeadline = ProcessInfo.processInfo.systemUptime + 90
-            self.message = "已收到网络参数，请复制密码，在系统设置中加入车机 Wi-Fi，返回后立即确认。"
+            self.message = "已收到网络参数：\(CarLinkWiFiJoinPolicy.handoverWindowHint)。请点「复制连接密码」，切到系统「设置 → Wi-Fi」加入「\(parameters.ssid)」，加入后返回本页会自动继续。"
             self.startHandoffObservation(replyKind: parameters.kind)
             self.refreshSoon()
         }.store(in: &observations)
@@ -142,16 +146,33 @@ final class CarLinkSetupViewController: UITableViewController {
         joining = false
         pathMonitor?.cancel()
         networkTimeout?.cancel()
-        message = network == nil ? "扫描或连接已暂停，请返回后重新扫描。" : "手动加入协商出的网络后，请返回确认。"
+        if let network {
+            message = "请到系统「设置 → Wi-Fi」加入车机热点「\(network.ssid)」；回到本页会自动继续。"
+        } else {
+            message = "扫描或连接已暂停，请返回后重新扫描。"
+        }
         refreshSoon()
     }
 
-    /// 返回前台只更新提示，不在用户未点击时自动重发车机请求。
+    /// 返回前台不自动重发车机请求；但若用户刚从系统设置加入了新的 Wi-Fi，则立即继续取址，
+    /// 省去一次点击，避免错过车机约 20 秒的建链窗口。
     @objc private func returnedToForeground() {
         discovery.recordNetworkStep("应用回到前台；未自动重发连接请求")
         discovery.checkTimeouts()
         if let monitor = handoffMonitor { recordHandoff(monitor.currentPath, context: "回到前台采样", force: true) }
+        autoContinueIfWiFiJoined()
         refreshSoon()
+    }
+
+    /// 仅在检测到新的 Wi-Fi IPv4 地址（与收到网络参数时的地址不同）时自动继续。
+    private func autoContinueIfWiFiJoined() {
+        guard let network, !finished, !joining, presentedViewController == nil,
+              UIApplication.shared.applicationState == .active,
+              CarLinkWiFiJoinPolicy.shouldAutoContinue(current: ReceiverConfiguration.wifiIPv4Address(),
+                                                        baseline: baselineIPv4),
+              discovery.canStartVehicleSession else { return }
+        discovery.recordNetworkStep("检测到手机已切换到新的 Wi-Fi；自动继续读取地址，无需再次点击确认")
+        beginNetworkRead(network, automatic: true)
     }
 
     /// 用户打开此页才允许自动重连；只使用此前主动选择的标识，实际身份仍需 CarLink 公钥校验。
@@ -297,6 +318,7 @@ final class CarLinkSetupViewController: UITableViewController {
 
     private func invalidateHandoff() {
         network = nil
+        baselineIPv4 = nil
         pendingPIN?.clear()
         pendingPIN = nil
         attempt = UUID()
@@ -324,7 +346,7 @@ final class CarLinkSetupViewController: UITableViewController {
         switch section {
         case 0: return nil
         case 1: return "打开车机 CarLink 页面后，选择新出现的候选设备。音频蓝牙名称仅供参考，不代表已确认它与候选设备相同。"
-        default: return "首次请复制密码，在系统 Wi-Fi 加入这里显示的网络，再返回确认。已记住网络时，返回应用后也请及时确认。随后自动尝试已保存的配对记录，车机要求时才输入连接码。Powered by OpenXPlay."
+        default: return "车机通常只等约 20 秒：建议先把「设置 → Wi-Fi」开在后台，收到网络后点「复制连接密码」，切到设置加入这里显示的网络，切回本应用会自动继续；也可手动点「确认已加入本页 Wi-Fi 并继续」，未连上车机热点时会直接提示，不会空等 15 秒。随后自动尝试已保存的配对记录，车机要求时才输入连接码。Powered by OpenXPlay."
         }
     }
 
@@ -401,7 +423,7 @@ final class CarLinkSetupViewController: UITableViewController {
                 UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: network.passphrase]], options: [
                     .localOnly: true, .expirationDate: Date().addingTimeInterval(60)
                 ])
-                message = "密码已复制，请在系统 Wi-Fi 中连接 \(network.ssid)。"
+                message = "密码已复制。请立即切到系统「设置 → Wi-Fi」加入「\(network.ssid)」，切回本页会自动继续。"
             case 3: confirmManualJoin(network)
             default: break
             }
@@ -409,15 +431,66 @@ final class CarLinkSetupViewController: UITableViewController {
         refreshSoon()
     }
 
+    /// 用户点击确认时先核对手机是否真的换了 Wi-Fi，避免仍停在原网络时白等 15 秒并错过车机建链窗口。
     private func confirmManualJoin(_ network: CarLinkNetworkBootstrap) {
         expireCredentials()
-        guard self.network != nil, !finished else { return }
+        guard self.network != nil, !finished, !joining else { return }
+        guard discovery.canStartVehicleSession else { invalidateHandoff(); return }
+        let state = CarLinkWiFiJoinPolicy.classify(current: ReceiverConfiguration.wifiIPv4Address(), baseline: baselineIPv4)
+        switch state {
+        case .joined:
+            beginNetworkRead(network, automatic: false)
+        case .noWiFi:
+            discovery.recordNetworkStep("用户点击确认时手机没有 Wi-Fi IPv4 地址；提示先加入车机热点，不开始取址")
+            message = "手机还没连上车机 Wi-Fi。请到系统「设置 → Wi-Fi」加入「\(network.ssid)」（密码已复制），加入后再回来确认。"
+            presentJoinWarning(state, ssid: network.ssid)
+            refreshSoon()
+        case .unchanged(let address):
+            discovery.recordNetworkStep("用户点击确认时手机仍是原来的 Wi-Fi IPv4 \(address)；先请用户核对是否已切到车机热点")
+            presentUnchangedWiFiWarning(network, address: address)
+        }
+    }
+
+    /// 只在确认已加入新 Wi-Fi 后启动 15 秒取址；自动继续与手动确认共用同一轮 token 保护。
+    private func beginNetworkRead(_ network: CarLinkNetworkBootstrap, automatic: Bool) {
+        expireCredentials()
+        guard self.network != nil, !finished, !joining else { return }
         guard discovery.canStartVehicleSession else { invalidateHandoff(); return }
         attempt = UUID()
         joining = true
-        discovery.recordNetworkStep("用户点击确认已加入本页 Wi-Fi 并继续；无法读取 SSID 时依赖本次用户确认")
+        discovery.recordNetworkStep(automatic
+            ? "检测到已加入新的 Wi-Fi，自动开始确认加入并读取地址"
+            : "用户点击确认已加入本页 Wi-Fi 并继续；无法读取 SSID 时依赖本次用户确认")
         if let monitor = handoffMonitor { recordHandoff(monitor.currentPath, context: "确认加入时采样", force: true) }
         readNetwork(network, token: attempt)
+    }
+
+    private func presentJoinWarning(_ state: CarLinkWiFiJoinState, ssid: String) {
+        guard presentedViewController == nil,
+              let warning = CarLinkWiFiJoinPolicy.warningMessage(for: state, ssid: ssid) else { return }
+        let alert = UIAlertController(title: "尚未加入车机 Wi-Fi", message: warning, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "好", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func presentUnchangedWiFiWarning(_ network: CarLinkNetworkBootstrap, address: String) {
+        message = "手机仍在使用原来的 Wi-Fi（IPv4 \(address)）。如果已切到车机热点可点「仍然继续」，否则请先到系统设置加入「\(network.ssid)」。"
+        refreshSoon()
+        guard presentedViewController == nil else { return }
+        let alert = UIAlertController(title: "尚未检测到车机 Wi-Fi",
+            message: "手机仍连在原来的 Wi-Fi（本机 IPv4 \(address)），没有看到新的 Wi-Fi 地址。如果刚才已经在系统设置里切到车机热点「\(network.ssid)」，可以点「仍然继续」；否则请先去「设置 → Wi-Fi」加入它（密码已复制），切回本页会自动继续。",
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "仍然继续", style: .default) { [weak self] _ in
+            guard let self else { return }
+            self.discovery.recordNetworkStep("用户确认当前 Wi-Fi 就是车机热点，选择仍然继续")
+            self.beginNetworkRead(network, automatic: false)
+        })
+        alert.addAction(UIAlertAction(title: "去加入", style: .cancel) { [weak self] _ in
+            guard let self else { return }
+            self.message = "请在系统「设置 → Wi-Fi」加入车机热点「\(network.ssid)」（密码已复制）；切回本页会自动继续。"
+            self.refreshSoon()
+        })
+        present(alert, animated: true)
     }
 
     private func startHandoffObservation(replyKind: Int) {
@@ -507,7 +580,7 @@ final class CarLinkSetupViewController: UITableViewController {
             monitor.cancel()
             self.joining = false
             self.discovery.recordNetworkStep("读取网络地址超时：15 秒内未取得有效 IPv4 网关")
-            self.message = "15 秒内未取得有效 IPv4 网关，尚未进入 CarLink 配对。请核对系统 Wi-Fi 或重新发起蓝牙建链。"
+            self.message = "15 秒内未取得有效 IPv4 网关，尚未进入 CarLink 配对。请确认手机已加入车机热点「\(network.ssid)」，再重新发起蓝牙建链。"
             self.refreshSoon()
         }
         networkTimeout = timeout

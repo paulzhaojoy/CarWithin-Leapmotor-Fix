@@ -4,9 +4,9 @@
 
 **iPhone → built-in Leapmotor CarLink** · iOS 16+ · Community edition
 
-This independent fork of [CarWithin for iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0) sends the iPhone’s local CarPlay display to the vehicle over CarLink. Audio uses Bluetooth. Only the **Leapmotor A10** has been tested in a vehicle. Other Leapmotor models remain unverified. This project is unaffiliated with Leapmotor, Apple and Xiaomi.
+This repository continues [Ztsdut/CarWithin-Leapmotor-Edition](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition) ([website and guide](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/)), an independent fork of [CarWithin for iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0). It sends the iPhone’s local CarPlay display to the vehicle over CarLink. Audio uses Bluetooth. Only the **Leapmotor A10** has been tested in a vehicle. Other Leapmotor models remain unverified. This project is unaffiliated with Leapmotor, Apple and Xiaomi.
 
-[Public download v0.0.1](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/releases/tag/v0.0.1) · [Build instructions](SOURCE-BUILD.md) · [Website](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/actions/workflows/build-unsigned-ipa.yml) · [License](LICENSE)
+[Download unsigned IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [Build instructions](SOURCE-BUILD.md) · [Upstream website](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [License](LICENSE)
 
 > **Before installing**　Sign the public IPA yourself. Local CarPlay also requires a valid MFi accessory identity that you are authorized to use. Neither the source nor the IPA includes MFi certificates or private keys. App signing and accessory authentication are separate steps.
 
@@ -51,6 +51,6 @@ Include the head unit software version, iOS version, resolution, frame rate and 
 
 ## Credits and license
 
-Ztsdut published this iOS edition on 2026-12-29, starting at 0.0.1 (build 1). Changes cover BLE handoff, CarLink work modes, landscape display bounds, local CarPlay retries, video profiles and diagnostics.
+Ztsdut published the source edition on 2026-12-29, starting at 0.0.1 (build 1). This repository is based on source v0.0.2. Changes cover BLE handoff, CarLink work modes, landscape display bounds, local CarPlay retries, video profiles and diagnostics.
 
 Thanks to [xmz28/CarWithin](https://github.com/xmz28/CarWithin), tds-car-kit, [OpenXPlay-Stream](https://github.com/OpenXPlay/OpenXPlay-Stream) and [CarBridge](https://github.com/karllee830/CarBridge). CarBridge informed the protocol fields and window handling. The combined program is distributed under **AGPL-3.0-only**. Third-party components retain their own notices and licenses. See [LICENSE](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.txt) and the [upstream README](https://github.com/xmz28/CarWithin/blob/v1.3.0/README.en.md).

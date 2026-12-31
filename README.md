@@ -4,9 +4,9 @@
 
 **iPhone → 零跑原厂 CarLink** · iOS 16+ · 社区适配版
 
-基于 [CarWithin iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0) 的独立开源分支。通过原厂 CarLink 显示 iPhone 本机 CarPlay 主屏，声音走车载蓝牙。目前仅零跑 A10 有实车反馈，其他零跑车型尚未验证，与零跑、Apple、小米均无官方关联。
+基于 [Ztsdut/CarWithin-Leapmotor-Edition](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition)（[官网与使用说明](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/)），后者基于 [CarWithin iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0) 的独立开源分支。本仓库由 paulzhaojoy 在源项目基础上继续改造。通过原厂 CarLink 显示 iPhone 本机 CarPlay 主屏，声音走车载蓝牙。目前仅零跑 A10 有实车反馈，其他零跑车型尚未验证，与零跑、Apple、小米均无官方关联。
 
-[公开下载 v0.0.1](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/releases/tag/v0.0.1) · [自行编译](SOURCE-BUILD.md) · [项目官网](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/actions/workflows/build-unsigned-ipa.yml) · [许可证](LICENSE)
+[下载本仓库未签名 IPA](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest) · [自行编译](SOURCE-BUILD.md) · [源项目官网](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/paulzhaojoy/CarWithin-Leapmotor-Fix/actions/workflows/build-unsigned-ipa.yml) · [许可证](LICENSE)
 
 > **安装前请读**　公开 IPA 未签名，需自行签名。公开源码和安装包均不提供 MFi 证书或私钥。本机 CarPlay 需要使用者有权使用的有效 MFi 配件身份，应用签名不能替代配件身份。
 
@@ -51,6 +51,6 @@ A10 实车报告的投屏区域为 2560×1200。分辨率和帧率可独立选�
 
 ## 来源与许可
 
-本仓库从 v0.0.1 开始独立版本管理。Ztsdut 于 2026-12-29 整理发布。修改涵盖 BLE 热点交接、CarLink 工作模式协商、横屏窗口与可见区域、本机 CarPlay 重试、视频规格和诊断。
+源项目 Ztsdut/CarWithin-Leapmotor-Edition 从 v0.0.1 开始独立版本管理，Ztsdut 于 2026-12-29 整理发布。本仓库基于源项目 v0.0.2 改造。修改涵盖 BLE 热点交接、CarLink 工作模式协商、横屏窗口与可见区域、本机 CarPlay 重试、视频规格和诊断。
 
 感谢 [xmz28/CarWithin](https://github.com/xmz28/CarWithin)、tds-car-kit、[OpenXPlay-Stream](https://github.com/OpenXPlay/OpenXPlay-Stream) 和 [CarBridge](https://github.com/karllee830/CarBridge) 的开源工作。协议字段和窗口行为参考了 CarBridge。完整组合程序按 **AGPL-3.0-only** 发布，保留原作者和第三方各自的版权声明与许可。详见 [LICENSE](LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.txt) 和 [上游说明](https://github.com/xmz28/CarWithin/blob/v1.3.0/README.md)。

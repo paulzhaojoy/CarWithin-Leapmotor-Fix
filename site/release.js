@@ -9,7 +9,7 @@ async function showLatestRelease(url) {
 }
 
 showLatestRelease('./latest.json').catch(() =>
-  showLatestRelease('https://api.github.com/repos/Ztsdut/CarWithin-Leapmotor-Edition/releases/latest')
+  showLatestRelease('https://api.github.com/repos/paulzhaojoy/CarWithin-Leapmotor-Fix/releases/latest')
 ).catch(() => {
   // Keep the fallback links on network errors.
 });

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460">
+<defs>
+<pattern id="g" width="165" height="114" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 0H165V114H0Z M82 0V114 M0 56H165" fill="#223f43" stroke="#355556" stroke-width="5"/></pattern>
+<linearGradient id="cover" x2="1" y2="1"><stop stop-color="#aaf7cb"/><stop offset="1" stop-color="#127477"/></linearGradient>
+</defs>
+<rect width="920" height="460" fill="#102527"/>
+<g font-family="Arial,sans-serif" fill="#f5fff9">
+<rect x="315" width="610" height="460" fill="url(#g)"/>
+<path fill="#225547" d="M315 0H535L580 92 403 181 315 122ZM710 460L920 370V460"/>
+<path d="M847 -18C957 150 660 168 764 300S687 425 614 501" stroke="#15647b" stroke-width="80" fill="none"/>
+<g fill="none" stroke="#577672" stroke-width="13"><path d="M315 77L551 460M315 317L920 38M386 460L915 212M505 0L606 189Q622 223 693 215L920 175M688 0L902 460"/></g>
+<path d="M626 496L560 348Q534 294 592 266L746 194Q777 181 760 143L709 39" fill="none" stroke="#102329" stroke-width="31"/>
+<path d="M626 496L560 348Q534 294 592 266L746 194Q777 181 760 143L709 39" fill="none" stroke="#6cfcc0" stroke-width="18"/>
+<circle cx="709" cy="39" r="16" fill="#ff956b" stroke="white" stroke-width="6"/>
+<g transform="translate(582 392) rotate(-24)"><circle r="50" fill="#58b6ff" opacity=".26"/><path d="M0 -43L-31 27 0 15 31 27Z" fill="#49a5ff" stroke="white" stroke-width="7" stroke-linejoin="round"/></g>
+<rect x="336" y="22" width="217" height="82" rx="19" fill="#087456"/><path d="M372 86V60H409M397 46L411 60 397 74" stroke="#fff" stroke-width="8" stroke-linejoin="round" fill="none"/><text x="435" y="76" font-weight="700" font-size="35">350 m</text>
+<text x="30" y="50" font-size="26" font-weight="bold">09:41</text><g fill="#9cebc2"><rect x="224" y="37" width="8" height="11" rx="2"/><rect x="237" y="31" width="8" height="17" rx="2"/><rect x="250" y="25" width="8" height="23" rx="2"/><rect x="263" y="19" width="8" height="29" rx="2"/></g>
+<rect x="20" y="73" width="274" height="160" rx="23" fill="#20433f"/>
+<text x="44" y="147" font-size="58" font-weight="bold">09:56</text><text x="46" y="202" font-size="28" fill="#aff2ce">15 min  ·  8.6 km</text>
+<rect x="20" y="250" width="274" height="190" rx="23" fill="#1d383c"/>
+<rect x="42" y="271" width="80" height="80" rx="14" fill="url(#cover)"/><path d="M43 330L70 305 87 321 100 302 122 330V340Q122 351 110 351H55Q43 351 43 339Z" fill="#113d38"/><circle cx="64" cy="290" r="9" fill="#fff6be"/>
+<text x="140" y="306" font-size="23" font-weight="bold">Coastline</text><text x="140" y="336" font-size="19" fill="#9addbc">Road trip</text>
+<path d="M68 394L90 379V409Z M66 379V409H61V379Z M238 394L216 379V409Z M240 379V409H245V379Z M141 376H151V412H141Z M161 376H171V412H161Z"/>
+</g></svg>

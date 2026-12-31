@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CarWithin 零跑专属版 · 下载与连接指南</title>
+<meta name="description" content="把 iPhone 的 CarPlay 主屏带到零跑原厂 CarLink。零跑 A10 已实车测试，Lafa5 已有车主反馈可用。查看下载安装、连接与显示设置。">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./release.js?v=2"></script>
+<header><nav class="wrap"><a class="brand" href="#top"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#10372f"/><path d="M7 26L16 12 22 23 28 13 34 24" stroke="#8ff7bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>CarWithin</a><div><a href="#install">安装教程</a><a href="#connect">连接车机</a><a href="#faq">常见问题</a><a href="#feedback">问题反馈</a></div><a class="repo" href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero wrap">
+<div><small>LEAPMOTOR EDITION　 /　 <span id="version">最新稳定版</span></small>
+<h1>CarWithin<br><em>零跑专属版</em></h1>
+<p>把 iPhone 的 CarPlay 主屏带到零跑原厂 CarLink。画面走 Wi-Fi，声音走车载蓝牙。</p>
+<div class="buttons"><a class="btn" id="download" href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/releases/latest">前往 GitHub 下载 IPA ↗</a><a class="more" href="#install">安装教程　→</a></div>
+<p class="note">iOS 16+　·　7.4 MB　·　社区开源版<br>需自行签名。</p></div>
+<figure><div class="device"><img src="./route.svg" alt="虚构的横屏导航界面示意，左侧为转向与音乐控件，右侧为路线"></div><figcaption>界面示意图，非实车截图</figcaption></figure>
+</section>
+<div class="band"><div class="wrap stats"><div><small>实车反馈可用</small><b>A10 · Lafa5</b></div><div><small>画面尺寸</small><b>4 档可选</b></div><div><small>目标帧率</small><b>30 / 60 FPS <i>实验</i></b></div><div><small>声音输出</small><b>车载蓝牙</b></div></div></div>
+<section class="wrap block" id="install"><div><small>01　/　INSTALL</small><h2>安装到 iPhone</h2><p>准备 Windows 电脑、数据线和自己的 Apple 账户。建议用电脑打开本页下载。</p><a class="more" href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/releases/latest">发行说明 ↗</a></div>
+<div>
+<ol><li><h3>下载 IPA 和 Sideloadly</h3>点击页首下载按钮，在 GitHub 发行页的 Assets 下选择 .ipa 文件，无需解压。前往 <a href="https://sideloadly.io/">Sideloadly 官网 ↗</a> 下载 Windows 版，按官网要求安装 iTunes 和 iCloud。</li>
+<li><h3>连接手机并签名</h3>用数据线连接电脑，解锁手机并信任自己的电脑。打开 Sideloadly，核对 iDevice，拖入 IPA，填入自己的 Apple 账户，点击 Start。按提示验证，等到出现 Done。请勿把密码或验证码发给他人。</li>
+<li><h3>首次打开 CarWithin</h3>若提示未受信任，在「设置 → 通用 → VPN 与设备管理」里核对并信任本次签名账户。若提示需要开发者模式，到「设置 → 隐私与安全性 → 开发者模式」开启并按提示重启确认。</li></ol></div></section>
+<section id="connect" class="shade"><div class="wrap block"><div><small>02　/　CONNECT</small><h2>连接零跑车机</h2><p>零跑 A10 已实车测试，Lafa5 也有车主反馈可用。</p><p>以下步骤以 A10 为例，请停车后操作。Lafa5 的菜单和可用显示设置可能因车机版本而异。</p></div><div>
+<ol><li><h3>先试声音，再选主屏</h3>将 iPhone 与车机配对，用蓝牙音乐播放一首歌。打开 CarWithin，允许蓝牙和本地网络权限，选择「CarLink（实验）」，在 CarPlay 分组关闭「副屏纯地图」。</li>
+<li><h3>选择画面和帧率</h3>进入「设置 → 输出设置 → 原厂车机（实验）」。首次建议选 1280×600、30 FPS。停止投屏后可修改，重新连接生效。</li>
+<li><h3>连接车机热点</h3>点「蓝牙搜索并连接车机」，按提示请求热点、加入车机 Wi-Fi 并完成配对。保持手机解锁，应用在前台，确认 iOS 的 CarPlay 提示。连接成功后，在车机应用中心打开 CarWithin。</li></ol>
+<div class="spec"><b>分辨率怎么选？</b><dl><dt>1280 × 600</dt><dd>兼容 · 首次推荐</dd><dt>1920 × 900</dt><dd>高清 · 默认</dd><dt>2560 × 1200</dt><dd>原生 · 实验</dd><dt>1280 × 640</dt><dd>标准 2∶1</dd></dl><p class="note">高清、原生及 60 FPS 超出 A10 样车声明的解码规格。实际显示帧率取决于设备，未逐档完成实车验证。</p></div>
+</div></div></section>
+<section class="wrap block" id="faq"><div><small>03　/　FAQ</small><h2>常见问题</h2><a class="more" href="#feedback">发送反馈和图片 ↓</a><br><a class="more" href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/issues">查看反馈与问题 ↗</a></div>
+<div><details open><summary>一定要用 Sideloadly 安装吗？</summary><p>不一定。上面的教程以 <a href="https://sideloadly.io/">Sideloadly</a> 为例。你也可以用爱思助手，或在支持的设备上用巨魔（TrollStore）安装。请根据自己的 iOS 版本和设备情况，选择熟悉的方式。</p></details>
+<details><summary>安装后为什么提示需要导入 MFi 身份？</summary><p>这条提示说明 App 已能启动，但没有读到有效的配件身份。重新签名无法解决。切勿公开分享证书或密钥。</p></details>
+<details><summary>输入连接码后提示「BLE 连接失败」怎么办？</summary><p>v0.0.3 起会自动处理：错误码 15（蓝牙加密协商超时）会在同一次点击内重连同一车机，最多 2 次；错误码 14（车机已清除本机配对记录）或仍失败时会弹窗给出步骤。请按顺序操作：iPhone「设置 → 蓝牙」找到车机蓝牙（A10 通常为 Leapmotor_BT），点 ⓘ 选择「忽略此设备」；删除车机侧本机的蓝牙记录；重新配对音频蓝牙并退出重开 ICCOA CarLink 页面；回到应用重新扫描连接。仍无法找到该车机时，可尝试「设置 → 通用 → 传输或还原 iPhone → 还原 → 还原网络设置」（会清除已保存的 Wi-Fi 密码和蓝牙配对）。</p></details>
+<details><summary>明明是 iPhone，为什么显示 Xiaomi 14？</summary><p>这是本版在 CarLink 连接时发送的兼容设备名称。请核对自己正在配对的手机和车机。</p></details>
+<details><summary>只有地图、画面不全或黑屏怎么办？</summary><p>只有地图时先停止投屏，关闭「副屏纯地图」。画面不全或黑屏时，切换到 1280×600、30 FPS 后重新连接，保持 iPhone 解锁并检查授权提示。</p></details>
+<details><summary>画面有了，为什么车里没声音？</summary><p>在 iPhone 控制中心选择车机蓝牙，在车机切换到蓝牙音乐。先确认普通音乐能播放，再开启投屏。</p></details>
+<details><summary>几天后打不开了，怎么办？</summary><p>免费 Apple 账户签名通常有效 7 天。可用相同账户和应用标识重新签名，或参考 <a href="https://sideloadly.io/faq.html">Sideloadly 官方说明</a>设置自动刷新。</p></details>
+<details><summary>怎么反馈其他车型的使用情况？</summary><p>请通过<a href="#feedback">官网反馈表单</a>或 GitHub Issues 写明车型、车机系统版本、iOS 版本、分辨率和帧率。只分享脱敏后的错误信息，请勿提交原始日志、配对码、热点密码或位置数据。</p></details></div></section>
+<section class="shade" id="feedback"><div class="wrap block">
+<div><small>04　/　FEEDBACK</small><h2>问题反馈</h2>
+<p>遇到连接、画面或声音问题？请告诉我当时的操作和实际结果，也欢迎提出改进建议。</p>
+<p>提交后，文字和图片会通过网易邮箱发送给项目维护者。请先遮挡车牌、位置、配对码等隐私信息。</p>
+<p>也可以直接发邮件到 <a href="mailto:carplay2leapmotor@163.com">carplay2leapmotor@163.com</a>。</p></div>
+<form method="post" action="https://www.iono3d.com/carwithin/feedback" enctype="multipart/form-data">
+
+<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+<label>车型及版本（选填）<input name="设备" maxlength="150" placeholder="例如 Lafa5、车机版本、iOS 版本"></label>
+<label>反馈内容<textarea name="message" rows="5" maxlength="4000" required placeholder="请描述问题或建议…"></textarea></label>
+<label>回复邮箱（选填）<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="如需回复，请留下邮箱"></label>
+<fieldset><legend>添加图片（选填）</legend>
+<span>最多 3 张 JPG 或 PNG，合计不超过 10 MB。</span>
+<input aria-label="图片 1" type="file" name="attachment" accept="image/jpeg,image/png">
+<input aria-label="图片 2" type="file" name="attachment2" accept="image/jpeg,image/png">
+<input aria-label="图片 3" type="file" name="attachment3" accept="image/jpeg,image/png">
+<strong role="alert"></strong></fieldset>
+<button class="btn" type="submit" disabled>提交反馈</button>
+<span id="delivery" role="status">请勿上传原始日志、证书或密钥。</span>
+</form></div></section>
+<script src="./feedback.js?v=163-2" defer></script>
+</main>
+<footer><div class="wrap"><b>CarWithin　/　Leapmotor Edition</b><p>基于 <a href="https://github.com/xmz28/CarWithin">CarWithin</a> 的社区项目，与零跑、Apple、小米无官方关联。</p><a href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/blob/main/LICENSE">AGPL-3.0-only</a>　·　<a href="https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/blob/main/README.en.md">English guide ↗</a><p>累计访客　<span id="visitors">统计中…</span>　·　<a href="https://busuanzi.9420.ltd/" rel="noreferrer">不蒜子统计</a></p></div></footer><script src="./visitors.js"></script></html>

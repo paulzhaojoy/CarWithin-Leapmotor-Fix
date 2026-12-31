@@ -1,0 +1,56 @@
+# CarWithin · Leapmotor Edition
+
+[简体中文](README.md) · **English**
+
+**iPhone → built-in Leapmotor CarLink** · iOS 16+ · Community edition
+
+This independent fork of [CarWithin for iOS 1.3.0](https://github.com/xmz28/CarWithin/tree/v1.3.0) sends the iPhone’s local CarPlay display to the vehicle over CarLink. Audio uses Bluetooth. Only the **Leapmotor A10** has been tested in a vehicle. Other Leapmotor models remain unverified. This project is unaffiliated with Leapmotor, Apple and Xiaomi.
+
+[Public download v0.0.1](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/releases/tag/v0.0.1) · [Build instructions](SOURCE-BUILD.md) · [Website](https://ztsdut.github.io/CarWithin-Leapmotor-Edition/) · [GitHub Actions](https://github.com/Ztsdut/CarWithin-Leapmotor-Edition/actions/workflows/build-unsigned-ipa.yml) · [License](LICENSE)
+
+> **Before installing**　Sign the public IPA yourself. Local CarPlay also requires a valid MFi accessory identity that you are authorized to use. Neither the source nor the IPA includes MFi certificates or private keys. App signing and accessory authentication are separate steps.
+
+## v0.0.3 · Handling BLE link failures (CBError 14 / 15)
+
+Fixes the "BLE 连接失败" error reported on Leapmotor A10 after entering the pairing code in step 3. When the BLE link fails with `CBError 15` (encryption timed out), the app now retries the same head unit automatically within the same tap (up to 2 retries, reusing the same request without rescanning). When it fails with `CBError 14` (the head unit removed the pairing information) or retries are exhausted, the status line names the error code and a dialog lists the recovery steps (ignore the device in iPhone Settings, remove the phone from the vehicle's Bluetooth list, reopen CarLink and scan again).
+
+If it still fails, open iPhone **Settings → Bluetooth**, tap ⓘ next to the head unit (usually `Leapmotor_BT`) and choose **Ignore This Device**, delete the phone from the vehicle's Bluetooth list, re-pair the audio Bluetooth, reopen the ICCOA CarLink page and scan again. Logs still contain only error domains and codes.
+
+## v0.0.2 · MFi accessory identity provenance
+
+The authorized local build uses the accessory identity bundled with the CarWithin iOS 1.3.0 release. The [upstream build notes](https://github.com/xmz28/CarWithin/blob/v1.3.0/SOURCE-BUILD.md) trace those resources to the 1.0.10 release. This attribution does not imply endorsement by Apple or Leapmotor.
+
+The app checks the device Keychain for a valid identity before loading the bundled identity. Source code and GitHub Actions artifacts contain no accessory identity. iOS app signing and MFi authentication are separate.
+
+## Connect an A10
+
+Park before setup. Pair the iPhone with the vehicle for Bluetooth media and check that music plays through the car speakers.
+
+1. Select **CarLink (experimental)** in CarWithin. Under CarPlay, turn off **Map only on secondary display** (副屏纯地图) to see the full CarPlay interface.
+2. Open **Settings → Output settings → Factory head unit (experimental)**. Choose the Leapmotor resolution and frame rate. For the first connection, try **1280×600 at 30 FPS**.
+3. Select **Scan and connect via Bluetooth**. Follow the prompts to request the hotspot, join the vehicle Wi-Fi and complete pairing. The head unit displays **Xiaomi 14**, the compatibility name sent by this build.
+4. Keep the iPhone unlocked and CarWithin in the foreground. Accept any CarPlay prompts. If the local control connection does not start, the app retries with the current hotspot parameters.
+5. Open CarWithin in the vehicle’s app center. For audio, select the car in iPhone Control Center and Bluetooth music on the head unit.
+
+## Display settings
+
+The tested A10 reported a 2560×1200 projection area. Stop projection before changing either setting. Reconnect to apply.
+
+| Mode | Resolution | When to use it |
+| --- | --- | --- |
+| Compatibility | 1280×600 | 32:15. Try this if the screen is blank or video stutters. |
+| HD | 1920×900 | Default resolution, 32:15. |
+| Native (experimental) | 2560×1200 | Matches the reported projection area. Highest decoding load. |
+| Standard | 1280×640 | Alternative 2:1 aspect ratio. |
+
+**30 FPS is the default.** The 60 FPS option is experimental. HD, native and 60 FPS exceed the test vehicle’s advertised H.264 Level 3.1. Connection, main-screen projection and Bluetooth audio have worked on the A10. The full set of profiles has yet to be verified in a vehicle. Logged transmit FPS does not measure the panel refresh rate.
+
+## Feedback
+
+Include the head unit software version, iOS version, resolution, frame rate and relevant redacted errors. Keep raw logs, pairing codes, hotspot passwords, device identifiers, location, certificates and keys private. In-app support and update links still refer to upstream CarWithin. Use this repository for Leapmotor Edition releases.
+
+## Credits and license
+
+Ztsdut published this iOS edition on 2026-12-29, starting at 0.0.1 (build 1). Changes cover BLE handoff, CarLink work modes, landscape display bounds, local CarPlay retries, video profiles and diagnostics.
+
+Thanks to [xmz28/CarWithin](https://github.com/xmz28/CarWithin), tds-car-kit, [OpenXPlay-Stream](https://github.com/OpenXPlay/OpenXPlay-Stream) and [CarBridge](https://github.com/karllee830/CarBridge). CarBridge informed the protocol fields and window handling. The combined program is distributed under **AGPL-3.0-only**. Third-party components retain their own notices and licenses. See [LICENSE](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.txt) and the [upstream README](https://github.com/xmz28/CarWithin/blob/v1.3.0/README.en.md).

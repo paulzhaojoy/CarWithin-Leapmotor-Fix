@@ -1,0 +1,78 @@
+name: CarWithin 零跑专属 v0.0.3 · Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**', '.github/workflows/pages.yml', 'README*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      TDS_BUNDLE_IDENTIFIER: com.hanlinzhou.SameDeviceCarPlayPoC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Build both CarLink libraries for iPhone
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios
+          export RUSTUP_TOOLCHAIN=stable
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          bash Tools/build_carlink_direct.sh
+          FFMPEG="$(command -v ffmpeg)" bash Tools/build_carlink_vehicle.sh
+          for mode in direct vehicle; do
+            test -s ".local/carlink-$mode/output.xcconfig"
+          done
+          xcrun lipo .local/carlink-direct/target/aarch64-apple-ios/release/libcarwithin_carlink.a -verify_arch arm64
+          xcrun lipo .local/carlink-vehicle/target/aarch64-apple-ios/release/libcarwithin_carlink_vehicle.a -verify_arch arm64
+
+      - name: Test BLE handoff and replay CarLink responses
+        run: |
+          set -euo pipefail
+          swift test --filter CarLink
+          RUSTUP_TOOLCHAIN=stable cargo test --locked --manifest-path Native/CarLinkVehicle/Cargo.toml --lib -- a10_ a07_ response_observation
+
+      - name: Generate project and compile unsigned Release
+        run: |
+          set -euo pipefail
+          python3 Tools/generate_project.py
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/source ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" TDS_WIFI_NAME_DETECTION=NO build
+
+      - name: Package and check IPA
+        run: |
+          set -euo pipefail
+          app=build/source/Build/Products/Release-iphoneos/TDSCarKit.app
+          test -x "$app/TDSCarKit"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "$TDS_BUNDLE_IDENTIFIER"
+          if find "$app" -type f \( -iname '*.x963' -o -iname '*.p7b' -o -iname 'leaf.cer' -o -iname '*.p12' -o -iname '*.mobileprovision' \) | grep -q .; then
+            echo "Unexpected identity or provisioning material in app"
+            exit 1
+          fi
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "0.0.3"
+          mkdir Payload
+          ditto "$app" Payload/CarWithin.app
+          ipa=CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa
+          /usr/bin/zip -qry "$ipa" Payload
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CarWithin-Leapmotor-Edition-v0.0.3-unsigned
+          path: CarWithin-Leapmotor-Edition-v0.0.3-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
